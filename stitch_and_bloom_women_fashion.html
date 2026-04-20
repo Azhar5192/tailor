@@ -1,0 +1,560 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --rose:#d4697a;--rose-light:#f9eef0;--rose-dark:#9e3f50;
+    --gold:#c9a96e;--cream:#fdf8f4;--text:#2c1f1f;--muted:#7a6060;
+    --white:#fff;--border:#e8d8da;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+  h1,h2,h3,h4{font-family:'Playfair Display',serif}
+
+  .app{max-width:700px;margin:0 auto;padding:0 0 3rem}
+
+  /* Header */
+  .header{background:var(--white);border-bottom:1px solid var(--border);padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:36px;height:36px;background:var(--rose);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:18px}
+  .logo h1{font-size:1.3rem;font-weight:600;color:var(--text);letter-spacing:0.3px}
+  .logo span{font-size:0.75rem;color:var(--muted);display:block;font-family:'DM Sans',sans-serif;font-style:italic;margin-top:-2px}
+  .cart-btn{background:var(--rose-light);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--rose-dark);font-weight:500;display:flex;align-items:center;gap:6px}
+  .cart-count{background:var(--rose);color:white;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+
+  /* Progress bar */
+  .progress-wrap{padding:1rem 1.5rem;background:var(--white);border-bottom:1px solid var(--border)}
+  .progress-steps{display:flex;gap:0;position:relative}
+  .step{flex:1;text-align:center;position:relative;cursor:pointer}
+  .step-dot{width:28px;height:28px;border-radius:50%;background:var(--border);margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);transition:all 0.3s;position:relative;z-index:2}
+  .step.active .step-dot{background:var(--rose);color:white}
+  .step.done .step-dot{background:var(--gold);color:white}
+  .step-label{font-size:10.5px;color:var(--muted);font-weight:400}
+  .step.active .step-label{color:var(--rose);font-weight:500}
+  .step-line{position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border);z-index:1}
+  .step:last-child .step-line{display:none}
+  .step.done .step-line{background:var(--gold)}
+
+  /* Sections */
+  .section{display:none;padding:1.5rem}
+  .section.active{display:block;animation:fadeIn 0.3s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .section-title{font-size:1.4rem;color:var(--text);margin-bottom:4px}
+  .section-sub{font-size:13px;color:var(--muted);margin-bottom:1.4rem;font-style:italic}
+
+  /* Category Pills */
+  .cat-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.4rem}
+  .cat-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--border);font-size:12px;cursor:pointer;background:var(--white);color:var(--muted);transition:all 0.2s}
+  .cat-pill.active{background:var(--rose);color:white;border-color:var(--rose)}
+
+  /* Clothes Grid */
+  .clothes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cloth-card{background:var(--white);border:2px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative}
+  .cloth-card:hover{border-color:var(--rose);transform:translateY(-2px)}
+  .cloth-card.selected{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose-light)}
+  .cloth-img{height:100px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,var(--rose-light),#fff)}
+  .cloth-info{padding:8px 10px}
+  .cloth-name{font-size:12px;font-weight:500;color:var(--text)}
+  .cloth-price{font-size:12px;color:var(--rose);font-weight:600;margin-top:2px}
+  .cloth-badge{position:absolute;top:6px;right:6px;background:var(--gold);color:white;font-size:9px;padding:2px 7px;border-radius:10px}
+  .check-mark{position:absolute;top:6px;left:6px;background:var(--rose);color:white;border-radius:50%;width:20px;height:20px;display:none;align-items:center;justify-content:center;font-size:11px}
+  .cloth-card.selected .check-mark{display:flex}
+
+  /* Color Picker */
+  .color-section{margin-top:1.2rem}
+  .color-label{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px}
+  .color-swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .swatch{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform 0.2s}
+  .swatch.selected{border-color:var(--text);transform:scale(1.15)}
+
+  /* Measurements */
+  .meas-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .meas-field{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .meas-field label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+  .meas-field input{width:100%;border:none;outline:none;font-size:16px;font-weight:500;color:var(--text);background:transparent;font-family:'DM Sans',sans-serif}
+  .meas-unit{font-size:12px;color:var(--muted);margin-top:3px}
+  .meas-body{display:flex;justify-content:center;margin:1rem 0}
+  .tip-box{background:var(--rose-light);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:1rem;font-size:12.5px;color:var(--rose-dark);display:flex;gap:8px;align-items:flex-start}
+
+  /* Fabric / Style */
+  .fabric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fabric-card{background:var(--white);border:2px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.2s}
+  .fabric-card:hover,.fabric-card.selected{border-color:var(--rose)}
+  .fabric-card.selected{background:var(--rose-light)}
+  .fabric-icon{font-size:24px;margin-bottom:6px}
+  .fabric-name{font-size:13px;font-weight:500;color:var(--text)}
+  .fabric-desc{font-size:11px;color:var(--muted);margin-top:3px}
+
+  /* Order Summary */
+  .summary-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1rem}
+  .summary-header{background:var(--rose);color:white;padding:14px 18px;font-family:'Playfair Display',serif;font-size:1.1rem}
+  .summary-body{padding:16px 18px}
+  .summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px;border-bottom:0.5px solid var(--border)}
+  .summary-row:last-child{border-bottom:none;font-weight:600;font-size:14.5px;color:var(--rose-dark)}
+  .summary-row span:first-child{color:var(--muted)}
+  .delivery-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:1rem}
+  .delivery-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .delivery-field{margin-bottom:10px}
+  .delivery-field label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+  .delivery-field input,.delivery-field textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white)}
+  .delivery-field textarea{resize:none;height:60px}
+
+  /* Tracking */
+  .track-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px 18px;text-align:center;margin-bottom:1rem}
+  .track-icon{font-size:52px;margin-bottom:8px}
+  .track-title{font-size:1.3rem;font-family:'Playfair Display',serif;color:var(--rose-dark);margin-bottom:6px}
+  .track-sub{font-size:13px;color:var(--muted)}
+  .track-steps{margin-top:1.5rem;text-align:left}
+  .track-step{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+  .track-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--rose-light)}
+  .track-dot.done{background:var(--rose)}
+  .track-dot.active{background:var(--gold)}
+  .track-info strong{font-size:13.5px;font-weight:500;display:block;color:var(--text)}
+  .track-info span{font-size:12px;color:var(--muted)}
+  .track-progress{height:4px;background:var(--border);border-radius:2px;margin:1rem 0}
+  .track-progress-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:2px;transition:width 0.8s ease}
+
+  /* Buttons */
+  .btn{display:block;width:100%;padding:14px;border-radius:25px;border:none;font-size:15px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;transition:all 0.2s}
+  .btn-primary{background:var(--rose);color:white}
+  .btn-primary:hover{background:var(--rose-dark)}
+  .btn-outline{background:var(--white);color:var(--rose);border:2px solid var(--rose);margin-bottom:10px}
+  .btn-outline:hover{background:var(--rose-light)}
+  .btn-gold{background:var(--gold);color:white}
+  .btn-gold:hover{background:#b8913a}
+  .btn-sm{width:auto;padding:8px 20px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+
+  /* Misc */
+  .divider{height:1px;background:var(--border);margin:1.2rem 0}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+  .badge{background:var(--rose-light);color:var(--rose-dark);padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:500}
+  .selected-summary{background:var(--rose-light);border-radius:10px;padding:12px 14px;margin-bottom:1rem;font-size:13px;color:var(--rose-dark)}
+  .back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:6px 0;font-family:'DM Sans',sans-serif;margin-bottom:1rem;display:flex;align-items:center;gap:4px}
+  .emoji-body{font-size:80px;line-height:1;display:block;text-align:center}
+  .tailor-card{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:1rem}
+  .tailor-avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);color:white;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .tailor-info strong{font-size:13.5px;display:block;color:var(--text)}
+  .tailor-info span{font-size:12px;color:var(--muted)}
+  .stars{color:var(--gold);font-size:12px}
+  .notification{background:var(--rose-light);border-left:3px solid var(--rose);border-radius:0 8px 8px 0;padding:10px 14px;font-size:12.5px;color:var(--rose-dark);margin-bottom:1rem}
+</style>
+
+<h2 class="sr-only">Stitch & Bloom — Women's Custom Tailoring Website</h2>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">✿</div>
+      <div>
+        <h1>Stitch & Bloom</h1>
+        <span>Custom Women's Tailoring</span>
+      </div>
+    </div>
+    <button class="cart-btn" onclick="goTo(3)">
+      <span>My Order</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-steps">
+      <div class="step active" id="s1" onclick="goTo(0)">
+        <div class="step-dot">1</div>
+        <div class="step-label">Choose</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" id="s2" onclick="goTo(1)">
+        <div class="step-dot">2</div>
+        <div class="step-label">Measure</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" id="s3" onclick="goTo(2)">
+        <div class="step-dot">3</div>
+        <div class="step-label">Fabric</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" id="s4" onclick="goTo(3)">
+        <div class="step-dot">4</div>
+        <div class="step-label">Order</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step" id="s5" onclick="goTo(4)">
+        <div class="step-dot">5</div>
+        <div class="step-label">Track</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Choose Clothes -->
+  <div class="section active" id="sec0">
+    <h2 class="section-title">Choose Your Style</h2>
+    <p class="section-sub">Select what you'd like to have custom stitched for you</p>
+
+    <div class="cat-pills">
+      <div class="cat-pill active" onclick="filterCat('all',this)">All</div>
+      <div class="cat-pill" onclick="filterCat('traditional',this)">Traditional</div>
+      <div class="cat-pill" onclick="filterCat('western',this)">Western</div>
+      <div class="cat-pill" onclick="filterCat('fusion',this)">Fusion</div>
+      <div class="cat-pill" onclick="filterCat('bridal',this)">Bridal</div>
+    </div>
+
+    <div class="clothes-grid" id="clothGrid"></div>
+
+    <div class="color-section" id="colorSec" style="display:none">
+      <div class="divider"></div>
+      <div class="color-label">Choose Fabric Color</div>
+      <div class="color-swatches" id="swatchRow"></div>
+    </div>
+
+    <div style="margin-top:1.5rem" id="step1Btn" style="display:none">
+      <button class="btn btn-primary" onclick="goTo(1)">Continue to Measurements →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Measurements -->
+  <div class="section" id="sec1">
+    <button class="back-btn" onclick="goTo(0)">← Back</button>
+    <h2 class="section-title">Your Measurements</h2>
+    <p class="section-sub">These go directly to your tailor for a perfect fit</p>
+
+    <div class="meas-body">
+      <span class="emoji-body">👗</span>
+    </div>
+
+    <div class="meas-grid">
+      <div class="meas-field">
+        <label>Bust / Chest</label>
+        <input type="number" id="bust" placeholder="34" min="28" max="60">
+        <div class="meas-unit">inches</div>
+      </div>
+      <div class="meas-field">
+        <label>Waist</label>
+        <input type="number" id="waist" placeholder="28" min="22" max="55">
+        <div class="meas-unit">inches</div>
+      </div>
+      <div class="meas-field">
+        <label>Hip</label>
+        <input type="number" id="hip" placeholder="36" min="28" max="65">
+        <div class="meas-unit">inches</div>
+      </div>
+      <div class="meas-field">
+        <label>Shoulder Width</label>
+        <input type="number" id="shoulder" placeholder="14" min="10" max="24">
+        <div class="meas-unit">inches</div>
+      </div>
+      <div class="meas-field">
+        <label>Sleeve Length</label>
+        <input type="number" id="sleeve" placeholder="22" min="5" max="36">
+        <div class="meas-unit">inches</div>
+      </div>
+      <div class="meas-field">
+        <label>Total Length</label>
+        <input type="number" id="length" placeholder="42" min="20" max="60">
+        <div class="meas-unit">inches</div>
+      </div>
+      <div class="meas-field" style="grid-column:span 2">
+        <label>Special Notes for Tailor</label>
+        <input type="text" id="tailorNote" placeholder="e.g. extra room at shoulders, prefer loose fit...">
+        <div class="meas-unit">optional</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <span style="font-size:16px">💡</span>
+      <span>Measure over your undergarments, not over clothes. Stand straight and breathe normally. Need help? <a href="#" style="color:var(--rose-dark)">Watch measuring guide</a></span>
+    </div>
+
+    <div style="margin-top:1.2rem">
+      <button class="btn btn-primary" onclick="saveMeas()">Save Measurements →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Fabric & Style -->
+  <div class="section" id="sec2">
+    <button class="back-btn" onclick="goTo(1)">← Back</button>
+    <h2 class="section-title">Fabric & Finish</h2>
+    <p class="section-sub">Choose the fabric type and embellishments</p>
+
+    <div class="color-label" style="margin-bottom:10px">Fabric Type</div>
+    <div class="fabric-grid" id="fabricGrid"></div>
+
+    <div class="divider"></div>
+    <div class="color-label" style="margin-bottom:10px">Neckline Style</div>
+    <div class="cat-pills" id="neckPills"></div>
+
+    <div class="divider"></div>
+    <div class="color-label" style="margin-bottom:10px">Embellishments</div>
+    <div class="cat-pills" id="embPills"></div>
+
+    <div style="margin-top:1.2rem">
+      <button class="btn btn-primary" onclick="goTo(3)">Review Order →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Order Summary -->
+  <div class="section" id="sec3">
+    <button class="back-btn" onclick="goTo(2)">← Back</button>
+    <h2 class="section-title">Review & Order</h2>
+    <p class="section-sub">Almost there — confirm your details below</p>
+
+    <div class="tailor-card">
+      <div class="tailor-avatar">✂</div>
+      <div class="tailor-info">
+        <strong>Meena Sharma · Your Tailor</strong>
+        <div class="stars">★★★★★</div>
+        <span>15 yrs experience · 500+ orders completed</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-header">Order Summary</div>
+      <div class="summary-body" id="summaryBody"></div>
+    </div>
+
+    <div class="delivery-card">
+      <div class="delivery-title">📦 Delivery Details</div>
+      <div class="delivery-field">
+        <label>Full Name</label>
+        <input type="text" id="dName" placeholder="Your name">
+      </div>
+      <div class="delivery-field">
+        <label>Phone Number</label>
+        <input type="tel" id="dPhone" placeholder="+91 9876543210">
+      </div>
+      <div class="delivery-field">
+        <label>Delivery Address</label>
+        <textarea id="dAddr" placeholder="House no., Street, City, Pin code"></textarea>
+      </div>
+    </div>
+
+    <div class="notification">
+      ⏱ Estimated delivery: <strong>7–10 working days</strong> after order confirmation. You'll receive SMS updates at each step.
+    </div>
+
+    <button class="btn btn-gold" onclick="placeOrder()">✓ Place Order & Pay</button>
+  </div>
+
+  <!-- STEP 5: Tracking -->
+  <div class="section" id="sec4">
+    <div class="track-card">
+      <div class="track-icon" id="trackIcon">🎉</div>
+      <div class="track-title" id="trackTitle">Order Placed!</div>
+      <div class="track-sub" id="trackSub">Order #SB-2024-8821 is confirmed</div>
+      <div class="track-progress">
+        <div class="track-progress-fill" id="trackFill" style="width:25%"></div>
+      </div>
+    </div>
+
+    <div class="track-card">
+      <div class="track-steps" id="trackSteps"></div>
+    </div>
+
+    <div class="tailor-card">
+      <div class="tailor-avatar">✂</div>
+      <div class="tailor-info">
+        <strong>Meena Sharma has received your order</strong>
+        <span>Stitching begins today · Est. ready in 5 days</span>
+      </div>
+    </div>
+
+    <button class="btn btn-outline" onclick="resetAll()">✿ Shop More Styles</button>
+  </div>
+</div>
+
+<script>
+const clothes = [
+  {id:1,name:'Anarkali Suit',price:2499,cat:'traditional',emoji:'👘',badge:'Popular'},
+  {id:2,name:'Salwar Kameez',price:1899,cat:'traditional',emoji:'🥻',badge:''},
+  {id:3,name:'Lehenga Choli',price:3999,cat:'bridal',emoji:'👗',badge:'Trending'},
+  {id:4,name:'Kurti & Palazzo',price:1499,cat:'fusion',emoji:'🩱',badge:''},
+  {id:5,name:'Indo-Western Dress',price:2199,cat:'fusion',emoji:'👙',badge:'New'},
+  {id:6,name:'Formal Blazer Set',price:2799,cat:'western',emoji:'🧥',badge:''},
+  {id:7,name:'Bridal Saree Blouse',price:1699,cat:'bridal',emoji:'🪷',badge:''},
+  {id:8,name:'Shift Dress',price:1299,cat:'western',emoji:'🌸',badge:''},
+  {id:9,name:'Sharara Set',price:2299,cat:'traditional',emoji:'🎀',badge:'Bestseller'},
+];
+
+const colors=[
+  {name:'Rose',hex:'#d4697a'},{name:'Ivory',hex:'#f5ede0'},{name:'Navy',hex:'#1a2a4a'},
+  {name:'Sage',hex:'#7a9e7e'},{name:'Wine',hex:'#6d1f2f'},{name:'Gold',hex:'#c9a96e'},
+  {name:'Sky',hex:'#6aafe6'},{name:'Mint',hex:'#5ec8b5'},{name:'Plum',hex:'#7b3f8c'},
+];
+
+const fabrics=[
+  {name:'Silk',desc:'Luxurious & smooth',icon:'✨'},
+  {name:'Cotton',desc:'Breathable & soft',icon:'🌿'},
+  {name:'Chiffon',desc:'Lightweight & flowy',icon:'🍃'},
+  {name:'Georgette',desc:'Elegant drape',icon:'💫'},
+  {name:'Linen',desc:'Natural & crisp',icon:'🌾'},
+  {name:'Net',desc:'Delicate & festive',icon:'🎭'},
+];
+
+const necks=['Round','V-Neck','Square','Sweetheart','Boat','Collar'];
+const embs=['No Embellishment','Zardosi Work','Mirror Work','Sequins','Gota Patti','Lace Border'];
+
+let selected={cloth:null,color:null,fabric:null,neck:null,emb:null,meas:{}};
+let currentStep=0;
+
+function renderClothes(cat='all'){
+  const grid=document.getElementById('clothGrid');
+  const filtered=cat==='all'?clothes:clothes.filter(c=>c.cat===cat);
+  grid.innerHTML=filtered.map(c=>`
+    <div class="cloth-card ${selected.cloth?.id===c.id?'selected':''}" onclick="selectCloth(${c.id})">
+      ${c.badge?`<div class="cloth-badge">${c.badge}</div>`:''}
+      <div class="check-mark">✓</div>
+      <div class="cloth-img">${c.emoji}</div>
+      <div class="cloth-info">
+        <div class="cloth-name">${c.name}</div>
+        <div class="cloth-price">₹${c.price.toLocaleString()}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(cat,el){
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderClothes(cat);
+}
+
+function selectCloth(id){
+  selected.cloth=clothes.find(c=>c.id===id);
+  document.getElementById('cartCount').textContent=selected.cloth?1:0;
+  renderClothes(document.querySelector('.cat-pill.active').textContent.toLowerCase().replace('all','all'));
+  document.getElementById('colorSec').style.display='block';
+  document.getElementById('step1Btn').style.display='block';
+  renderSwatches();
+}
+
+function renderSwatches(){
+  document.getElementById('swatchRow').innerHTML=colors.map((c,i)=>`
+    <div class="swatch ${selected.color?.name===c.name?'selected':''}" 
+      style="background:${c.hex}" onclick="selectColor(${i})" title="${c.name}"></div>
+  `).join('');
+}
+
+function selectColor(i){
+  selected.color=colors[i];
+  renderSwatches();
+}
+
+function renderFabrics(){
+  document.getElementById('fabricGrid').innerHTML=fabrics.map(f=>`
+    <div class="fabric-card ${selected.fabric===f.name?'selected':''}" onclick="selectFabric('${f.name}')">
+      <div class="fabric-icon">${f.icon}</div>
+      <div class="fabric-name">${f.name}</div>
+      <div class="fabric-desc">${f.desc}</div>
+    </div>
+  `).join('');
+  document.getElementById('neckPills').innerHTML=necks.map(n=>`
+    <div class="cat-pill ${selected.neck===n?'active':''}" onclick="selectNeck('${n}',this)">${n}</div>
+  `).join('');
+  document.getElementById('embPills').innerHTML=embs.map(e=>`
+    <div class="cat-pill ${selected.emb===e?'active':''}" onclick="selectEmb('${e}',this)">${e}</div>
+  `).join('');
+}
+
+function selectFabric(name){
+  selected.fabric=name;
+  renderFabrics();
+}
+function selectNeck(n,el){
+  selected.neck=n;
+  document.querySelectorAll('#neckPills .cat-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+}
+function selectEmb(e,el){
+  selected.emb=e;
+  document.querySelectorAll('#embPills .cat-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function saveMeas(){
+  const fields=['bust','waist','hip','shoulder','sleeve','length'];
+  let ok=true;
+  fields.forEach(f=>{
+    const v=document.getElementById(f).value;
+    if(!v){ok=false;document.getElementById(f).style.borderBottom='1px solid var(--rose)';}
+    else{selected.meas[f]=v;document.getElementById(f).style.borderBottom='';}
+  });
+  selected.meas.note=document.getElementById('tailorNote').value;
+  if(ok)goTo(2);
+  else alert('Please fill in all measurements!');
+}
+
+function renderSummary(){
+  const c=selected.cloth;
+  const rows=[
+    ['Garment',c?c.name:'—'],
+    ['Color',selected.color?selected.color.name:'—'],
+    ['Fabric',selected.fabric||'—'],
+    ['Neckline',selected.neck||'—'],
+    ['Embellishment',selected.emb||'—'],
+    ['Bust',selected.meas.bust?selected.meas.bust+'"':'—'],
+    ['Waist',selected.meas.waist?selected.meas.waist+'"':'—'],
+    ['Hip',selected.meas.hip?selected.meas.hip+'"':'—'],
+    ['Stitching Fee','₹299'],
+    ['Delivery','₹49'],
+    ['Total','₹'+(c?(c.price+299+49).toLocaleString():'—')],
+  ];
+  document.getElementById('summaryBody').innerHTML=rows.map(r=>`
+    <div class="summary-row"><span>${r[0]}</span><span>${r[1]}</span></div>
+  `).join('');
+}
+
+function placeOrder(){
+  const name=document.getElementById('dName').value;
+  const phone=document.getElementById('dPhone').value;
+  const addr=document.getElementById('dAddr').value;
+  if(!name||!phone||!addr){alert('Please fill in all delivery details!');return;}
+  goTo(4);
+  setTimeout(()=>{
+    document.getElementById('trackFill').style.width='25%';
+  },500);
+}
+
+const trackData=[
+  {icon:'✅',label:'Order Confirmed',detail:'Your order has been received',done:true,active:false},
+  {icon:'✂️',label:'At Tailor',detail:'Meena is stitching your outfit',done:false,active:true},
+  {icon:'🔍',label:'Quality Check',detail:'Final inspection before dispatch',done:false,active:false},
+  {icon:'📦',label:'Dispatched',detail:'Out for delivery to you',done:false,active:false},
+  {icon:'🏠',label:'Delivered',detail:'Enjoy your beautiful outfit!',done:false,active:false},
+];
+
+function renderTracking(){
+  document.getElementById('trackSteps').innerHTML=trackData.map(t=>`
+    <div class="track-step">
+      <div class="track-dot ${t.done?'done':''} ${t.active?'active':''}">${t.icon}</div>
+      <div class="track-info">
+        <strong style="color:${t.active?'var(--gold)':t.done?'var(--rose)':'var(--muted)'}">${t.label}</strong>
+        <span>${t.detail}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function goTo(step){
+  currentStep=step;
+  document.querySelectorAll('.section').forEach((s,i)=>{
+    s.classList.toggle('active',i===step);
+  });
+  document.querySelectorAll('.step').forEach((s,i)=>{
+    s.classList.remove('active','done');
+    if(i===step)s.classList.add('active');
+    else if(i<step)s.classList.add('done');
+  });
+  if(step===2)renderFabrics();
+  if(step===3)renderSummary();
+  if(step===4)renderTracking();
+  window.scrollTo(0,0);
+}
+
+function resetAll(){
+  selected={cloth:null,color:null,fabric:null,neck:null,emb:null,meas:{}};
+  document.getElementById('cartCount').textContent=0;
+  document.getElementById('colorSec').style.display='none';
+  goTo(0);
+  renderClothes();
+}
+
+renderClothes();
+</script>
